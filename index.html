@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS AI Innovation Sandbox — A governed sandbox for vendor AI, proven with an agentic RAG assistant</title>
+<meta name="description" content="Deploying AWS Innovation Sandbox for vendor AI proofs of concept — isolated, budget-capped, auto-recycled accounts — and proving it with an agentic RAG assistant on Amazon Bedrock. A case study by John Carlo Cueva.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Source+Serif+4:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0E1B2C;
+  --bg-soft: #142539;
+  --bg-section: #182B43;
+  --surface: #1B304D;
+  --surface-elevated: #213A5C;
+
+  --ink: #F5F1E8;
+  --ink-muted: #B4BFCF;
+  --ink-faded: #7889A0;
+  --ink-dim: #4C5D75;
+
+  --rule: rgba(245, 241, 232, 0.1);
+  --rule-soft: rgba(245, 241, 232, 0.05);
+  --rule-strong: rgba(245, 241, 232, 0.18);
+
+  --accent-900: #4A2010;
+  --accent-700: #B85A1E;
+  --accent-500: #E87B33;
+  --accent-300: #F4A66B;
+  --accent-100: #F8D2B0;
+
+  --teal-700: #1E6F6F;
+  --teal-500: #2BA39C;
+  --teal-300: #6BC7C0;
+  --teal-100: #B8E0DC;
+
+  --sage-700: #5C7048;
+  --sage-500: #87A56B;
+  --sage-300: #B0C497;
+
+  --rose-700: #8E3B3B;
+  --rose-500: #C25B5B;
+  --rose-300: #E79595;
+
+  --font-display: 'DM Sans', -apple-system, system-ui, sans-serif;
+  --font-body: 'DM Sans', -apple-system, system-ui, sans-serif;
+  --font-mono: 'DM Mono', 'SF Mono', Menlo, monospace;
+  --font-serif: 'Source Serif 4', Georgia, serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.55;
+  min-height: 100vh;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 2rem; }
+
+/* === Header === */
+.site-head {
+  border-bottom: 1px solid var(--rule);
+  padding: 1.125rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(12px);
+  background: rgba(14, 27, 44, 0.88);
+}
+.site-head-row { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.brand {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.brand::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 1.125rem;
+  background: var(--accent-500);
+  border-radius: 1px;
+}
+.brand span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-faded);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  margin-left: 0.5rem;
+  text-transform: uppercase;
+}
+.site-nav { display: flex; gap: 1.75rem; font-size: 0.875rem; align-items: center; }
+.site-nav a { color: var(--ink-muted); text-decoration: none; transition: color 0.15s; font-weight: 500; }
+.site-nav a:hover { color: var(--accent-300); }
+
+/* === Hero === */
+.hero { padding: 6rem 0 3rem; position: relative; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent-300);
+  margin-bottom: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.375rem 0.875rem;
+  background: rgba(232, 123, 51, 0.1);
+  border-radius: 4px;
+  border: 1px solid rgba(232, 123, 51, 0.2);
+}
+.kicker .dot { width: 0.375rem; height: 0.375rem; background: var(--accent-500); border-radius: 50%; display: inline-block; }
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  max-width: 22ch;
+  margin-bottom: 1.75rem;
+}
+.hero h1 .serif { font-family: var(--font-serif); font-style: italic; font-weight: 500; color: var(--accent-300); }
+.hero-lede {
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--ink-muted);
+  max-width: 64ch;
+  margin-bottom: 2.5rem;
+}
+.byline {
+  display: flex; align-items: center; gap: 1rem;
+  padding-top: 1.25rem; border-top: 1px solid var(--rule);
+  max-width: 44rem; font-size: 0.875rem; color: var(--ink-muted); flex-wrap: wrap;
+}
+.byline strong { color: var(--ink); font-weight: 600; }
+.byline .sep { color: var(--ink-dim); }
+.byline .mono { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-faded); }
+.byline .tag {
+  font-family: var(--font-mono); font-size: 0.7rem;
+  background: rgba(43, 163, 156, 0.12); color: var(--teal-300);
+  padding: 0.2rem 0.55rem; border-radius: 3px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border: 1px solid rgba(43, 163, 156, 0.25);
+}
+
+/* === Stat band === */
+.stat-band {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;
+  margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--rule);
+}
+@media (max-width: 900px) { .stat-band { grid-template-columns: repeat(2, 1fr); } }
+.stat { display: flex; flex-direction: column; gap: 0.375rem; }
+.stat-number {
+  font-family: var(--font-display); font-weight: 600; font-size: 2rem;
+  letter-spacing: -0.025em; color: var(--accent-300); line-height: 1;
+}
+.stat-label {
+  font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--ink-faded); font-weight: 500;
+}
+
+/* === Section === */
+section { padding: 3.5rem 0; }
+.section-label {
+  display: flex; align-items: baseline; gap: 1rem; margin-bottom: 2rem;
+  padding-bottom: 1rem; border-bottom: 1px solid var(--rule); flex-wrap: wrap;
+}
+.section-num {
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em;
+  color: var(--accent-500); font-weight: 500; background: rgba(232, 123, 51, 0.1);
+  padding: 0.2rem 0.55rem; border-radius: 3px; border: 1px solid rgba(232, 123, 51, 0.2);
+}
+.section-title {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.875rem;
+  letter-spacing: -0.025em; color: var(--ink);
+}
+.section-sub {
+  font-family: var(--font-mono); font-weight: 400; color: var(--ink-faded);
+  margin-left: auto; font-size: 0.8125rem; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.section-intro { font-size: 1rem; line-height: 1.65; color: var(--ink-muted); max-width: 72ch; margin-bottom: 1.75rem; }
+.section-intro code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-soft); padding: 0.1rem 0.375rem; border-radius: 3px; color: var(--accent-300); border: 1px solid var(--rule); }
+
+/* === Diagram frame === */
+.diagram-frame { background: var(--surface); border: 1px solid var(--rule-strong); padding: 2rem; border-radius: 8px; }
+.diagram-label {
+  font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--ink-faded); margin-bottom: 1.25rem;
+  display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+}
+.diagram-label .label-title {
+  font-family: var(--font-display); font-weight: 500; font-size: 1rem;
+  letter-spacing: -0.015em; color: var(--ink); text-transform: none;
+}
+.hint {
+  background: rgba(232, 123, 51, 0.08); border: 1px solid rgba(232, 123, 51, 0.2);
+  padding: 0.875rem 1.125rem; border-radius: 6px; margin-bottom: 1.5rem;
+  font-size: 0.875rem; color: var(--ink-muted);
+  display: flex; align-items: center; gap: 0.875rem; flex-wrap: wrap;
+}
+.hint strong {
+  font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--accent-300); font-weight: 500;
+  padding: 0.2rem 0.55rem; background: rgba(232, 123, 51, 0.15);
+  border-radius: 3px; border: 1px solid rgba(232, 123, 51, 0.25); flex-shrink: 0;
+}
+.svg-wrap { width: 100%; display: flex; justify-content: center; overflow-x: auto; }
+.svg-wrap svg { max-width: 100%; height: auto; min-width: 760px; }
+
+.svg-th { font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: -0.01em; }
+.svg-ts { font-family: var(--font-body); font-size: 10.5px; font-weight: 400; }
+.svg-tag { font-family: var(--font-mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.08em; }
+.svg-arr { stroke: var(--ink-faded); stroke-width: 1.25; fill: none; }
+.svg-container { fill: none; stroke: var(--ink-dim); stroke-width: 1; stroke-dasharray: 4 4; }
+.svg-container-solid { fill: rgba(43,163,156,0.05); stroke: var(--teal-700); stroke-width: 1; }
+.svg-region-label { font-family: var(--font-mono); font-size: 10px; fill: var(--ink-faded); letter-spacing: 0.08em; font-weight: 500; }
+.svg-edge-label { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-faded); letter-spacing: 0.04em; }
+
+.node-group { cursor: pointer; transition: filter 0.15s ease; }
+.node-group:hover { filter: brightness(1.14); }
+.node-group:hover rect.nbox { stroke-width: 2; }
+.node-static { cursor: default; }
+
+/* === Legend === */
+.legend { display: flex; gap: 0.625rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.lg {
+  font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 0.07em; padding: 0.25rem 0.625rem; border-radius: 3px; font-weight: 500;
+}
+.lg.new { background: rgba(43,163,156,0.12); color: var(--teal-300); border: 1px solid rgba(43,163,156,0.3); }
+.lg.mod { background: rgba(232,123,51,0.12); color: var(--accent-300); border: 1px solid rgba(232,123,51,0.3); }
+.lg.unc { background: var(--bg-section); color: var(--ink-faded); border: 1px solid var(--rule); }
+
+/* === Pipeline === */
+.pipeline { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; overflow: hidden; }
+.pipeline-step {
+  display: grid; grid-template-columns: auto 1fr; gap: 1.75rem;
+  padding: 1.5rem 1.75rem; border-bottom: 1px solid var(--rule);
+  align-items: start; transition: background 0.15s;
+}
+.pipeline-step:last-child { border-bottom: none; }
+.pipeline-step:hover { background: var(--surface-elevated); }
+.pipeline-num {
+  font-family: var(--font-mono); font-weight: 500; font-size: 0.875rem;
+  color: var(--accent-300); background: rgba(232, 123, 51, 0.1);
+  padding: 0.625rem 0.875rem; border-radius: 6px;
+  border: 1px solid rgba(232, 123, 51, 0.25); height: fit-content;
+  min-width: 3.25rem; text-align: center;
+}
+.pipeline-step.is-new .pipeline-num { color: var(--teal-300); background: rgba(43,163,156,0.1); border-color: rgba(43,163,156,0.3); }
+.pipeline-body { display: flex; flex-direction: column; gap: 0.5rem; }
+.pipeline-title { font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; letter-spacing: -0.015em; color: var(--ink); }
+.pipeline-tech { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-300); font-weight: 500; }
+.pipeline-step.is-new .pipeline-tech { color: var(--teal-300); }
+.pipeline-desc { font-size: 0.9375rem; color: var(--ink-muted); line-height: 1.6; max-width: 72ch; margin-top: 0.125rem; }
+.pipeline-desc code, .pipeline-note code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-soft); padding: 0.1rem 0.375rem; border-radius: 3px; color: var(--accent-300); border: 1px solid var(--rule); }
+.pipeline-desc strong { color: var(--ink); font-weight: 600; }
+.pipeline-note { font-size: 0.875rem; color: var(--ink-faded); line-height: 1.6; max-width: 72ch; }
+
+/* === Checks grid === */
+.checks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0.75rem; }
+.check-card {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 1.125rem 1.25rem 1.25rem; display: flex; gap: 0.875rem;
+  align-items: flex-start; transition: all 0.16s;
+}
+.check-card:hover { background: var(--surface-elevated); border-color: var(--rule-strong); transform: translateY(-1px); }
+.check-card.out { border-left: 3px solid var(--teal-700); }
+.ck-num { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent-300); font-weight: 500; flex: none; padding-top: 0.0625rem; }
+.check-card.out .ck-num { color: var(--teal-300); }
+.ck-body { flex: 1; min-width: 0; }
+.ck-title { font-family: var(--font-display); font-weight: 600; font-size: 0.9375rem; color: var(--ink); letter-spacing: -0.012em; line-height: 1.3; }
+.ck-desc { font-size: 0.8125rem; color: var(--ink-muted); line-height: 1.55; margin-top: 0.3125rem; }
+.ck-spec { font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-faded); margin-top: 0.5rem; }
+.ck-spec b { color: var(--accent-300); font-weight: 500; }
+
+/* === Defects === */
+.defects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1rem; }
+.defect {
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+  overflow: hidden; display: flex; flex-direction: column; transition: all 0.18s;
+}
+.defect:hover { border-color: var(--rule-strong); background: var(--surface-elevated); }
+.defect-head { padding: 1.25rem 1.5rem 1.125rem; border-bottom: 1px solid var(--rule); background: var(--bg-section); }
+.defect-kind {
+  font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--accent-300); background: rgba(232,123,51,0.12);
+  padding: 0.2rem 0.55rem; border-radius: 3px; border: 1px solid rgba(232,123,51,0.25);
+  display: inline-block; font-weight: 500;
+}
+.defect-title { font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; letter-spacing: -0.02em; color: var(--ink); line-height: 1.3; margin: 0.75rem 0 0.4375rem; }
+.defect-path { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-faded); word-break: break-all; }
+.defect-body { padding: 1.375rem 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; }
+.ba { font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.6; border-radius: 6px; overflow: hidden; margin-bottom: 1rem; border: 1px solid var(--rule); }
+.ba div { padding: 0.5rem 0.75rem; white-space: pre-wrap; word-break: break-word; }
+.ba .was { background: rgba(194,91,91,0.1); color: var(--rose-300); border-bottom: 1px solid var(--rule); }
+.ba .now { background: rgba(43,163,156,0.1); color: var(--teal-300); }
+.defect-body p { font-size: 0.875rem; line-height: 1.65; color: var(--ink-muted); margin-bottom: 0.75rem; }
+.defect-body p:last-of-type { margin-bottom: 0; }
+.defect-body strong { color: var(--ink); font-weight: 600; }
+.defect-impact {
+  margin-top: auto; padding-top: 0.875rem; border-top: 1px solid var(--rule);
+  font-size: 0.8125rem; line-height: 1.6; color: var(--ink-muted);
+}
+.defect-impact b { font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--teal-300); display: block; margin-bottom: 0.3125rem; font-weight: 500; }
+
+/* === Decisions === */
+.decisions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+@media (max-width: 860px) { .decisions-grid { grid-template-columns: 1fr; } }
+.decision-card { background: var(--surface); border: 1px solid var(--rule); padding: 1.75rem; border-radius: 8px; transition: all 0.18s; }
+.decision-card:hover { background: var(--surface-elevated); border-color: var(--rule-strong); }
+.decision-q { font-family: var(--font-display); font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.015em; color: var(--accent-300); margin-bottom: 0.75rem; line-height: 1.3; }
+.decision-a { font-size: 0.9375rem; line-height: 1.6; color: var(--ink-muted); }
+.decision-a strong { color: var(--ink); font-weight: 600; }
+.decision-a code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-soft); padding: 0.1rem 0.375rem; border-radius: 3px; color: var(--accent-300); border: 1px solid var(--rule); }
+
+/* === Stack / reference table === */
+.stack-table { width: 100%; background: var(--surface); border: 1px solid var(--rule-strong); border-collapse: collapse; border-radius: 8px; overflow: hidden; }
+.stack-table tr { border-bottom: 1px solid var(--rule); }
+.stack-table tr:last-child { border-bottom: none; }
+.stack-table tr:hover { background: var(--surface-elevated); }
+.stack-table td { padding: 0.875rem 1.5rem; vertical-align: top; }
+.stack-table td:first-child {
+  font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--ink-faded); width: 30%; font-weight: 500;
+}
+.stack-table td:nth-child(2) { font-size: 0.9375rem; color: var(--ink-muted); }
+.stack-table code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-soft); padding: 0.15rem 0.4rem; border-radius: 3px; color: var(--accent-300); border: 1px solid var(--rule); }
+.stack-table strong { color: var(--ink); font-weight: 600; }
+.tbl-scroll { overflow-x: auto; }
+
+/* === Callouts === */
+.callout {
+  background: rgba(43,163,156,0.07); border: 1px solid rgba(43,163,156,0.22);
+  border-left: 3px solid var(--teal-500); padding: 1.125rem 1.375rem;
+  border-radius: 6px; margin-top: 1.5rem; font-size: 0.9375rem;
+  line-height: 1.65; color: var(--ink-muted);
+}
+.callout.warn { background: rgba(232,123,51,0.07); border-color: rgba(232,123,51,0.22); border-left-color: var(--accent-500); }
+.callout strong { color: var(--ink); font-weight: 600; }
+.callout code { font-family: var(--font-mono); font-size: 0.85em; background: var(--bg-soft); padding: 0.1rem 0.375rem; border-radius: 3px; color: var(--accent-300); border: 1px solid var(--rule); }
+
+/* === About === */
+.about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; }
+@media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; gap: 1.75rem; } }
+.about-body p { font-size: 1rem; line-height: 1.7; color: var(--ink-muted); margin-bottom: 1rem; }
+.about-body p:last-child { margin-bottom: 0; }
+.about-body strong { color: var(--ink); font-weight: 600; }
+.about-list { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 1.5rem 1.75rem; }
+.about-list h4 { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-300); font-weight: 500; margin-bottom: 1rem; padding-bottom: 0.625rem; border-bottom: 1px solid var(--rule); }
+.about-list ul { list-style: none; display: flex; flex-direction: column; gap: 0.625rem; }
+.about-list li { font-size: 0.875rem; line-height: 1.55; color: var(--ink-muted); padding-left: 1.25rem; position: relative; }
+.about-list li::before { content: "▸"; position: absolute; left: 0; color: var(--accent-500); font-size: 0.75em; top: 0.3em; }
+.about-list + .about-list { margin-top: 1rem; }
+
+/* === Modal === */
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; backdrop-filter: blur(6px); }
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+.modal-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 100%);
+  background: var(--bg-soft); z-index: 101; transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0.32, 0.96);
+  overflow-y: auto; border-left: 1px solid var(--rule-strong);
+  display: flex; flex-direction: column; box-shadow: -16px 0 40px rgba(0,0,0,0.4);
+}
+.modal-panel.open { transform: translateX(0); }
+.modal-header { padding: 2rem 2.5rem 1.5rem; border-bottom: 1px solid var(--rule); background: var(--bg-section); position: sticky; top: 0; z-index: 2; }
+.modal-close {
+  position: absolute; top: 1.5rem; right: 1.5rem; width: 2rem; height: 2rem;
+  background: transparent; border: 1px solid var(--rule); color: var(--ink-muted);
+  cursor: pointer; border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; font-size: 1rem; transition: all 0.15s; font-family: var(--font-body);
+}
+.modal-close:hover { background: var(--accent-500); color: var(--bg); border-color: var(--accent-500); }
+.modal-category {
+  font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--accent-300); margin-bottom: 0.75rem;
+  background: rgba(232,123,51,0.12); padding: 0.25rem 0.625rem; border-radius: 3px;
+  display: inline-block; font-weight: 500; border: 1px solid rgba(232,123,51,0.25);
+}
+.modal-category.is-new { color: var(--teal-300); background: rgba(43,163,156,0.12); border-color: rgba(43,163,156,0.25); }
+.modal-title { font-family: var(--font-display); font-weight: 600; font-size: 1.75rem; letter-spacing: -0.025em; color: var(--ink); line-height: 1.15; padding-right: 3rem; }
+.modal-title .alt { display: block; font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink-faded); font-weight: 400; letter-spacing: 0; margin-top: 0.375rem; word-break: break-all; }
+.modal-summary { font-size: 1rem; line-height: 1.6; color: var(--ink-muted); margin-top: 1rem; }
+.modal-body { padding: 2rem 2.5rem 3rem; }
+.modal-block { margin-bottom: 2rem; }
+.modal-block:last-child { margin-bottom: 0; }
+.modal-block-label { font-family: var(--font-mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-300); margin-bottom: 0.875rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--rule); font-weight: 500; }
+.modal-block p { font-size: 0.9375rem; line-height: 1.65; color: var(--ink-muted); margin-bottom: 0.75rem; }
+.modal-block p:last-child { margin-bottom: 0; }
+.modal-block ul { list-style: none; display: flex; flex-direction: column; gap: 0.625rem; }
+.modal-block li { font-size: 0.875rem; line-height: 1.55; color: var(--ink-muted); padding-left: 1.5rem; position: relative; }
+.modal-block li::before { content: "▸"; position: absolute; left: 0; top: 0; color: var(--accent-500); font-size: 0.8em; line-height: 1.55; }
+.modal-block code { font-family: var(--font-mono); font-size: 0.8125rem; background: var(--bg-soft); padding: 0.1rem 0.375rem; border-radius: 3px; color: var(--accent-300); border: 1px solid var(--rule); }
+.modal-block strong { color: var(--ink); font-weight: 600; }
+
+/* === Footer === */
+footer { border-top: 1px solid var(--rule); padding: 3rem 0; margin-top: 4rem; background: var(--bg-soft); }
+.foot-grid { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
+.foot-brand { font-family: var(--font-display); font-weight: 600; font-size: 0.9375rem; color: var(--ink); letter-spacing: -0.015em; }
+.foot-grid p { font-size: 0.875rem; color: var(--ink-muted); }
+.foot-grid .mono { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-faded); }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.hero > * { animation: fadeUp 0.6s ease-out both; }
+.hero > *:nth-child(1) { animation-delay: 0.05s; }
+.hero > *:nth-child(2) { animation-delay: 0.15s; }
+.hero > *:nth-child(3) { animation-delay: 0.25s; }
+.hero > *:nth-child(4) { animation-delay: 0.35s; }
+.hero > *:nth-child(5) { animation-delay: 0.45s; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--ink-dim); border: 3px solid var(--bg); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-faded); }
+
+@media (max-width: 640px) {
+  .wrap { padding: 0 1.25rem; }
+  .site-nav { display: none; }
+  section { padding: 2rem 0; }
+  .hero { padding: 3rem 0 2.5rem; }
+  .modal-panel { width: 100%; }
+  .modal-header, .modal-body { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .pipeline-step { grid-template-columns: 1fr; gap: 0.5rem; padding: 1.25rem; }
+  .diagram-frame { padding: 1rem; }
+}
+.trace { background: var(--surface); border: 1px solid var(--rule-strong); border-radius: 8px; overflow: hidden; }
+.trace-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 1rem; border-bottom: 1px solid var(--rule); background: var(--bg-section); }
+.trace-tab { font: inherit; font-size: 0.8125rem; color: var(--ink-muted); background: transparent; border: 1px solid var(--rule-strong); border-radius: 999px; padding: 0.4rem 0.875rem; cursor: pointer; transition: all 0.15s; }
+.trace-tab:hover { color: var(--ink); border-color: var(--accent-500); }
+.trace-tab.on { background: rgba(232,123,51,0.15); color: var(--accent-300); border-color: rgba(232,123,51,0.5); }
+.trace-body { padding: 1.5rem; }
+.trace-q { font-size: 1.0625rem; color: var(--ink); margin-bottom: 1.25rem; display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
+.trace-q span { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; color: var(--ink-faded); border: 1px solid var(--rule-strong); padding: 0.15rem 0.5rem; border-radius: 3px; }
+.trace-steps { list-style: none; display: flex; flex-direction: column; gap: 0.625rem; }
+.trace-step { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 0.875rem 1rem; border-radius: 6px; border: 1px solid var(--rule); background: var(--bg-soft); opacity: 0; transform: translateY(6px); transition: opacity 0.35s, transform 0.35s; }
+.trace-step.in { opacity: 1; transform: none; }
+.trace-step.k-search { border-left: 3px solid var(--teal-500); }
+.trace-step.k-plan { border-left: 3px solid var(--sage-500); }
+.trace-step.k-answer { border-left: 3px solid var(--accent-500); }
+.ts-k { font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; color: var(--ink-faded); padding-top: 0.15rem; }
+.ts-t { font-family: var(--font-mono); font-size: 0.875rem; color: var(--ink); }
+.ts-d { font-size: 0.875rem; color: var(--ink-muted); margin-top: 0.25rem; line-height: 1.55; }
+.trace-meta { margin-top: 1.25rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent-300); letter-spacing: 0.04em; }
+.node-group:focus { outline: none; }
+.node-group:focus .nbox { stroke-width: 2.5; }
+@media (max-width: 600px) { .trace-step { grid-template-columns: 1fr; gap: 0.25rem; } .site-nav { display: none; } }
+@media (prefers-reduced-motion: reduce) { .trace-step { transition: none; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef } = React;
+
+const K = {
+  dev:  { fill: "rgba(232,123,51,0.13)",  stroke: "#B85A1E" },
+  core: { fill: "rgba(43,163,156,0.16)",  stroke: "#2BA39C" },
+  data: { fill: "rgba(135,165,107,0.13)", stroke: "#5C7048" },
+  out:  { fill: "#182B43",                stroke: "#4C5D75" }
+};
+
+/* =====================================================================
+   COMPONENTS — clickable nodes, both diagrams
+   ===================================================================== */
+const COMPONENTS = {
+  org: {
+    name: "AWS Organizations and SCPs", altName: "isolated OU · guardrail policies", category: "Management account · governance", kind: "dev",
+    summary: "The sandbox accounts live in a dedicated organizational unit with its own service control policies. Those policies are the hard boundary: they apply to every identity in the account, including administrators, and cannot be removed from inside it.",
+    role: "Isolation was defined before anything was deployed. An isolation policy blocks every way a sandbox could be joined to the corporate network — VPC peering, Transit Gateway attachments, site-to-site and client VPN, Direct Connect — and stops an account leaving the organization. Innovation Sandbox adds its own policies on top: an allow-list of Regions, a restriction to US-only Bedrock inference profiles, and protection for the roles it uses to manage each account. A vendor can build anything those policies allow, and nothing else.",
+    talking: [
+      "Network isolation is enforced by policy, not by convention — there is no path back to the corporate network to forget to close",
+      "Policies apply to administrators too, so a vendor with full rights in their sandbox still cannot reach outside it",
+      "Region and model restrictions keep vendor AI traffic on US infrastructure and US-only model routing",
+      "The OU was created and the isolation policy attached before the platform existed, so no account ever sat in it unprotected"
+    ]
+  },
+  idc: {
+    name: "IAM Identity Center", altName: "single sign-on · groups · permission sets", category: "Management account · identity", kind: "dev",
+    summary: "The existing single sign-on instance, extended with three platform groups — administrators, managers and users — and a SAML application that signs people into the sandbox portal.",
+    role: "Nobody receives a long-lived credential for a sandbox account. A person signs in once to the access portal, opens the sandbox portal through the SAML application, and only sees an account after a lease grants it. The lease role is the same one a vendor receives, so every internal test was run with vendor-level access rather than administrator access — which matters, because administrator roles are exempt from some guardrails and a test that passes as an administrator can still fail for a vendor.",
+    talking: [
+      "Access to an account comes only from a lease and ends with it — no hand-assigned permission sets that survive cleanup",
+      "Three groups map to three jobs: run the platform, approve leases, build in a sandbox",
+      "The SAML application maps the user's email as the subject, so every lease is tied to a named person",
+      "Identity Center users and IAM users are separate identities with separate passwords and MFA — a recurring source of confusion worth documenting"
+    ]
+  },
+  stacks: {
+    name: "Platform deployment", altName: "four CloudFormation stacks · two accounts", category: "Delivery · infrastructure as code", kind: "dev",
+    summary: "The open-source Innovation Sandbox solution, deployed as four CloudFormation stacks: two in the management account for the account pool and identity, and two in a dedicated hub account for data and compute.",
+    role: "Splitting the stacks across accounts keeps the application out of the management account, which holds the organization and should hold as little else as possible. The deployment surfaced most of the real work: StackSets trusted access, resource sharing and cost reporting had to be enabled first; the hub account's Lambda concurrency had to be raised from the new-account default; and a failed attempt left a log group behind that blocked the redeploy. None of it is exotic, all of it cost time, and all of it is now in the runbook.",
+    talking: [
+      "Application stacks live in a dedicated hub account, not the management account",
+      "A strict namespace format (3–8 alphanumeric characters) is enforced across all four stacks",
+      "New accounts start with a concurrency limit far below what the platform needs — request it first, it is the longest wait",
+      "Rollbacks keep log groups; a redeploy fails until they are removed"
+    ]
+  },
+  portal: {
+    name: "Sandbox web portal", altName: "CloudFront · Cognito · API", category: "Hub account · application", kind: "core",
+    summary: "Where administrators register accounts and manage templates, managers approve leases, and users request and open sandboxes. Served through CloudFront, with sign-in handled by Cognito trusting Identity Center.",
+    role: "The portal turns the account pool into a self-service product. A request names the template and describes the POC; an approver accepts it; the account appears in the requester's access portal within minutes. Global settings fix the policy envelope — maximum budget, maximum duration, one lease per user, no self-termination — and maintenance mode keeps everyone but administrators out until the platform has been proven.",
+    talking: [
+      "Self-service request with a human approval, rather than tickets and manual account handovers",
+      "Global policy envelope: USD 500 and 90 days maximum, one lease per user, users cannot end their own lease",
+      "Lease sharing lets a team work in one account under one owner, while vendors keep one lease per account",
+      "Maintenance mode stayed on until the first lease had been tested end to end"
+    ]
+  },
+  lease: {
+    name: "Lease engine", altName: "Lambda · DynamoDB · EventBridge", category: "Hub account · lifecycle", kind: "core",
+    summary: "Tracks every account, lease and template, and checks spend and time on a schedule. Thresholds from the lease template trigger alerts, a freeze, and finally termination.",
+    role: "The budget model is what makes it safe to hand an AI vendor a real AWS account. The template alerts at USD 250 and 400, freezes the lease at 450 — stopping spend while preserving the vendor's work — and terminates at 500, which wipes the account. Time thresholds alert 14 days and 24 hours before the 90-day limit. The freeze step is the deliberate addition: without it, the first hard stop would also be the destruction of the vendor's work.",
+    talking: [
+      "Freeze before terminate, so hitting the budget is a decision point rather than data loss",
+      "Approval required on every lease, so no account is handed out without a named approver",
+      "Budget and time alerts before every hard limit",
+      "Email delivery of alerts depends on a verified sender; the actions work regardless"
+    ]
+  },
+  cleanup: {
+    name: "Account cleanup", altName: "Step Functions · CodeBuild · aws-nuke", category: "Hub account · recycling", kind: "core",
+    summary: "When an account is registered or a lease ends, a CodeBuild job runs aws-nuke to delete everything in it, then holds the account in a cooldown before returning it to the pool.",
+    role: "This is the component that lets accounts be reused rather than created and closed for every vendor — and it failed on its very first run. The account went to quarantine after three passes. The build log showed exactly four resources it could not delete: the GuardDuty detectors in two Regions, managed by the delegated security administrator, and the organization CloudTrail trail in two Regions, owned by the management account. Both were correct to exist and impossible for a member account to remove. The fix was to exclude them in the cleanup configuration.",
+    talking: [
+      "Accounts are recycled, not created per vendor — cleanup is what makes the pool economical",
+      "Any organization-wide control that places resources in member accounts must be excluded from cleanup",
+      "Quarantine is the safe failure: an account that could not be fully wiped is never leased",
+      "A 24-hour cooldown follows every successful wipe; a small pool benefits from a shorter one"
+    ]
+  },
+  appconfig: {
+    name: "Cleanup configuration", altName: "AWS AppConfig · versioned", category: "Hub account · configuration", kind: "data",
+    summary: "The aws-nuke rules — what to delete and what to protect — held as a versioned hosted configuration and deployed like any other release.",
+    role: "Version 2 added two exclusions to the default rules: GuardDuty detectors, and the organization's CloudTrail trail by name. After deployment, a retry of the quarantined cleanup succeeded and the fix applied to every pool account. An upgrade of the solution can reset this configuration, so the exclusions are recorded as a required post-upgrade check rather than a one-time fix.",
+    talking: [
+      "Two lines of configuration resolved a cleanup failure that blocked the entire pool",
+      "Versioned, deployed configuration means the change is reviewable and reversible",
+      "The console editor auto-indents typed YAML; pasting a full file was the reliable route",
+      "Re-check the exclusions after every upgrade of the solution"
+    ]
+  },
+  pool: {
+    name: "Pool account states", altName: "Entry → Available → Active → CleanUp", category: "Isolated OU · accounts", kind: "data",
+    summary: "Each pool account moves through a set of OUs that represent its state. Only the move into Entry is done by hand; the platform moves accounts between every other state itself.",
+    role: "Representing state as OU membership means the guardrails follow the account automatically: an account in Active is under the same isolation and model policies as every other sandbox, and an account in Quarantine cannot be leased. Registration only lists accounts already in Entry, which is the step most likely to be missed the first time.",
+    talking: [
+      "State as OU membership — guardrails and visibility follow the account without extra wiring",
+      "Entry is a manual, deliberate step; everything after it is automated",
+      "Quarantine catches accounts that could not be cleaned, before anyone receives them"
+    ]
+  },
+  security: {
+    name: "Organization security baseline", altName: "GuardDuty · CloudTrail", category: "Security account · detection", kind: "out",
+    summary: "Threat detection enabled for every account from a delegated security administrator, and an organization-wide CloudTrail trail recording API activity in every account, sandboxes included.",
+    role: "Vendors work in their sandbox with broad rights, so detection has to sit outside it. GuardDuty is administered centrally with auto-enable for every account in the organization, and the organization trail records every API call. Both deliberately place resources in member accounts that the account itself cannot remove — which is exactly why the cleanup process had to be taught to leave them alone.",
+    talking: [
+      "Detection is administered from outside the sandbox, so a sandbox owner cannot switch it off",
+      "Auto-enable means new pool accounts are covered the moment they join",
+      "The same property that makes these controls trustworthy is what broke the first cleanup"
+    ]
+  },
+
+  site: {
+    name: "Public website", altName: "the data source · approved for crawling", category: "Ingestion · source", kind: "dev",
+    summary: "The client's public website: company information, markets, projects, capabilities and news. Roughly 1,400 pages according to its sitemap.",
+    role: "Using public content kept the POC inside a clear boundary: no internal data enters the sandbox, and the question of what the assistant is allowed to know has an obvious answer. Even so, crawling required written approval from the client, and the site's robots.txt shaped the crawl — it disallows two technical paths and asks for a ten-second delay between requests.",
+    talking: [
+      "Public data only — no internal content ever enters the sandbox",
+      "Written approval to crawl, because the managed crawler requires that the account owner is authorized",
+      "robots.txt reviewed before the crawler was configured, not after",
+      "The sitemap gave a page estimate that sized the crawl and its duration"
+    ]
+  },
+  crawler: {
+    name: "Managed web crawler", altName: "rate-limited · filtered", category: "Ingestion · connector", kind: "dev",
+    summary: "The Bedrock web crawler connector, scoped to the site, throttled to six pages a minute and filtered to content pages only.",
+    role: "The crawler honours robots.txt allow and disallow rules but not its crawl-delay instruction, so the delay was translated into a rate limit by hand: one page every ten seconds is six a minute. Seven exclude patterns keep out files, query-string duplicates, disallowed paths and the tag, category, author and pagination listings that would otherwise crowd search results with lists of links. Media indexing was switched off — the assistant needs page text, and the extra processing would cost money for nothing.",
+    talking: [
+      "Crawl-delay is not honoured automatically; the rate limit is where politeness is actually enforced",
+      "Exclude patterns must be added one at a time — pasted together they form one pattern that matches nothing",
+      "Depth raised from 1 to 5, without which the crawl reads only the home page and its direct links",
+      "First sync: 726 pages scanned, 538 added, 93 skipped, 31 failed"
+    ]
+  },
+  kb: {
+    name: "Managed knowledge base", altName: "chunks · embeddings · hybrid search", category: "Ingestion · retrieval store", kind: "core",
+    summary: "Bedrock splits each page into passages, embeds them, indexes them and serves hybrid keyword-and-meaning search with reranking. There is no vector database to provision or pay for while idle.",
+    role: "The managed option was chosen over a self-run vector store for cost and simplicity: the common alternative carries a fixed monthly charge that would consume a large share of a USD 500 lease, and is one more service to configure and clean up. The trade-off is availability — the managed knowledge base with the web crawler runs in N. Virginia, not Ohio, which is why the assistant lives in a different Region from the platform. The 31 failed pages were all HTTP 404s: links on the website pointing at pages that no longer exist.",
+    talking: [
+      "Managed embeddings and reranking at no extra charge; no idle cost",
+      "Built-in hybrid search beats pure semantic search on names and project titles",
+      "Region availability drove the deployment Region, not preference",
+      "Every crawl failure traced to a broken link on the source site — a useful by-product for the client's web team"
+    ]
+  },
+  page: {
+    name: "Chat page", altName: "S3 · CloudFront · citations panel", category: "Question lane · interface", kind: "out",
+    summary: "A branded single-page chat interface with suggested questions, clickable numbered citations, a sources panel and a trace of the searches the agent ran.",
+    role: "The page is a static file in a private S3 bucket, readable only by CloudFront through origin access control. It holds no credentials; it posts the question and recent conversation turns to the agent's HTTPS endpoint and renders what comes back. Showing the searches under each answer makes the agent's behaviour inspectable by people who do not read code.",
+    talking: [
+      "Private bucket, CloudFront-only access — nothing is publicly listable",
+      "Citations are links, so every claim can be checked against the page it came from",
+      "The search trace under each answer is the cheapest form of explainability available",
+      "No AWS WAF on the distribution — a fixed monthly charge not justified for a POC"
+    ]
+  },
+  url: {
+    name: "Lambda Function URL", altName: "HTTPS · CORS-restricted", category: "Question lane · endpoint", kind: "core",
+    summary: "A built-in HTTPS endpoint on the agent function, with cross-origin access limited to the chat page's address.",
+    role: "A Function URL was chosen over API Gateway for one specific reason: an agent that searches several times can run longer than API Gateway's 30-second integration limit, while a Function URL allows up to fifteen minutes. CORS restricts browser use to the chat page; it does not stop direct calls, which is why the endpoint is shared only with the team and deleted when testing ends.",
+    talking: [
+      "Function URL avoids the 30-second API Gateway limit for multi-step agent runs",
+      "CORS opened to all origins during testing, then locked to the CloudFront address",
+      "No sign-in on the endpoint is acceptable for a POC with public data and pennies per call — and documented as such"
+    ]
+  },
+  agent: {
+    name: "Agent function", altName: "Python · Converse API · tool use", category: "Question lane · orchestration", kind: "core",
+    summary: "About 150 lines of Python on Lambda. It gives the model one tool — search the website — runs every search the model asks for, and returns the answer with its sources and the searches it ran.",
+    role: "A plain retrieval chatbot runs one search with the user's exact words. Here the model decides: it can split a broad question into focused searches, search again when results are thin, and stop when it has enough, up to a cap of four searches. Each result comes back as numbered passages with the page address, and the system prompt requires the answer to come only from those passages, with citations, and to say so when the site does not cover the question. Writing the loop rather than using a fully managed agent keeps it readable and changeable by an Azure-first team; a managed agent can replace it later without touching the knowledge base or the page.",
+    talking: [
+      "The model plans its own searches; the function only executes them",
+      "A cap on searches bounds cost and latency per question",
+      "Answers only from retrieved passages, with numbered citations; declines off-topic questions",
+      "Recent conversation turns are sent with each question, so follow-ups work",
+      "First tested answer in 3.6 seconds with one search; 91 MB of memory used"
+    ]
+  },
+  model: {
+    name: "Amazon Bedrock · Nova Pro", altName: "US inference profile · tool use", category: "Question lane · model", kind: "data",
+    summary: "The model that plans the searches and writes the cited answer, called through the US cross-Region inference profile allowed by the sandbox guardrails.",
+    role: "Nova Pro supports tool use, is reachable through the US-only inference profile the guardrails permit, and needs no access request form, which removed a dependency from the build. The smaller Nova Micro proved model access for the readiness test; Nova Pro is the first model doing real reasoning. Other models can be compared on the same knowledge base without changing anything else.",
+    talking: [
+      "Model selection constrained by the guardrails first, capability second",
+      "Tool use is the capability that makes the agent possible",
+      "Model choice is one environment variable — comparison is cheap"
+    ]
+  },
+  role: {
+    name: "IAM execution role", altName: "one model · one knowledge base", category: "Question lane · permissions", kind: "out",
+    summary: "The function's role allows exactly two things beyond logging: invoking Nova Pro, and searching this one knowledge base.",
+    role: "Least privilege is easy to state and easy to skip in a POC. Scoping the role to a single model and a single knowledge base means a mistake in the agent cannot reach other models, other data, or anything else in the account — and it is the pattern vendors are expected to follow.",
+    talking: [
+      "Model access scoped to one inference profile and its foundation model",
+      "Retrieval scoped to one knowledge base by ARN",
+      "The pattern the vendor onboarding guidance asks vendors to copy"
+    ]
+  },
+  logs: {
+    name: "CloudWatch Logs", altName: "function and crawl logs", category: "Question lane · observability", kind: "out",
+    summary: "Function logs for every question, and the knowledge base's crawl log, queryable with Logs Insights.",
+    role: "The crawl log is what turned 31 unexplained failures into a precise answer within minutes: every one was a not-found response from the website. The same tooling is what a vendor will use to debug their own POC.",
+    talking: [
+      "Crawl failures resolved from logs, not guesswork",
+      "Per-request duration and memory recorded for every answer"
+    ]
+  }
+};
+
+function Node({ id, x, y, w, h, label, sub, kind, onClick }) {
+  const c = K[kind];
+  return (
+    <g className="node-group" onClick={() => onClick(id)} role="button" tabIndex="0"
+       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(id); } }}>
+      <rect className="nbox" x={x} y={y} width={w} height={h} rx="5" fill={c.fill} stroke={c.stroke} />
+      <text className="svg-th" x={x + 13} y={y + (h > 56 ? 28 : 20)} fill="#F5F1E8">{label}</text>
+      <text className="svg-ts" x={x + 13} y={y + (h > 56 ? 45 : 35)} fill="#7889A0">{sub}</text>
+    </g>
+  );
+}
+
+function PlatformDiagram({ onNodeClick }) {
+  return (
+    <svg viewBox="0 0 1160 650" width="1160" role="img" aria-label="Innovation Sandbox platform: management account, hub account and isolated pool">
+      <defs><marker id="a2" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#7889A0" /></marker></defs>
+
+      <text className="svg-region-label" x="12" y="46">MANAGEMENT ACCOUNT — ORGANIZATION, IDENTITY, DEPLOYMENT</text>
+      <rect className="svg-container" x="12" y="56" width="1136" height="104" rx="6" />
+      <Node id="org"    x={24}  y={84} w={300} h={48} label="Organizations and SCPs" sub="isolated OU · network and model guardrails" kind="dev" onClick={onNodeClick} />
+      <Node id="idc"    x={348} y={84} w={300} h={48} label="IAM Identity Center" sub="SSO · 3 groups · SAML app" kind="dev" onClick={onNodeClick} />
+      <Node id="stacks" x={672} y={84} w={300} h={48} label="Platform deployment" sub="4 CloudFormation stacks · 2 accounts" kind="dev" onClick={onNodeClick} />
+
+      <path className="svg-arr" d="M498 132 L498 200 L149 200 L149 290" markerEnd="url(#a2)" />
+      <text className="svg-edge-label" x="324" y="194" textAnchor="middle">SAML sign-in</text>
+
+      <text className="svg-region-label" x="12" y="262">HUB ACCOUNT — THE SANDBOX APPLICATION</text>
+      <rect className="svg-container" x="12" y="272" width="1136" height="112" rx="6" />
+      <Node id="portal"    x={24}  y={300} w={250} h={52} label="Sandbox web portal" sub="request · approve · open" kind="core" onClick={onNodeClick} />
+      <Node id="lease"     x={298} y={300} w={250} h={52} label="Lease engine" sub="budget and time thresholds" kind="core" onClick={onNodeClick} />
+      <Node id="cleanup"   x={572} y={300} w={250} h={52} label="Account cleanup" sub="CodeBuild · aws-nuke" kind="core" onClick={onNodeClick} />
+      <Node id="appconfig" x={846} y={300} w={250} h={52} label="Cleanup configuration" sub="AppConfig · versioned exclusions" kind="data" onClick={onNodeClick} />
+      <path className="svg-arr" d="M274 326 L292 326" markerEnd="url(#a2)" />
+      <path className="svg-arr" d="M548 326 L566 326" markerEnd="url(#a2)" />
+      <path className="svg-arr" d="M846 326 L828 326" markerEnd="url(#a2)" />
+      <text className="svg-edge-label" x="560" y="292" textAnchor="middle">lease ends</text>
+
+      <path className="svg-arr" d="M423 352 L423 440 L560 440 L560 512" markerEnd="url(#a2)" />
+      <text className="svg-edge-label" x="432" y="430">lease grants access</text>
+      <path className="svg-arr" d="M697 352 L697 420 L796 420 L796 512" markerEnd="url(#a2)" />
+      <text className="svg-edge-label" x="706" y="412">wipes the account</text>
+
+      <text className="svg-region-label" x="12" y="482">ISOLATED OU — POOL ACCOUNTS, STATE AS OU MEMBERSHIP</text>
+      <rect className="svg-container" x="12" y="492" width="1136" height="128" rx="6" />
+      <Node id="pool"     x={24}  y={516} w={200} h={48} label="Entry" sub="registered by an admin" kind="data" onClick={onNodeClick} />
+      <Node id="pool"     x={248} y={516} w={200} h={48} label="Available" sub="clean, ready to lease" kind="data" onClick={onNodeClick} />
+      <Node id="pool"     x={472} y={516} w={200} h={48} label="Active" sub="leased · 90 days · USD 500" kind="data" onClick={onNodeClick} />
+      <Node id="pool"     x={696} y={516} w={200} h={48} label="CleanUp" sub="wipe · cooldown · quarantine" kind="data" onClick={onNodeClick} />
+      <Node id="security" x={940} y={516} w={196} h={48} label="Security baseline" sub="GuardDuty · org CloudTrail" kind="out" onClick={onNodeClick} />
+      <path className="svg-arr" d="M224 540 L242 540" markerEnd="url(#a2)" />
+      <path className="svg-arr" d="M448 540 L466 540" markerEnd="url(#a2)" />
+      <path className="svg-arr" d="M672 540 L690 540" markerEnd="url(#a2)" />
+      <path className="svg-arr" d="M796 564 L796 596 L348 596 L348 570" markerEnd="url(#a2)" />
+      <text className="svg-edge-label" x="572" y="590" textAnchor="middle">recycled back to the pool</text>
+
+      <rect x="24" y="630" width="1112" height="0" />
+    </svg>
+  );
+}
+
+function AssistantDiagram({ onNodeClick }) {
+  return (
+    <svg viewBox="0 0 1160 600" width="1160" role="img" aria-label="Agentic RAG assistant: ingestion lane and question lane">
+      <defs><marker id="a3" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><polygon points="0 0, 9 3.5, 0 7" fill="#7889A0" /></marker></defs>
+
+      <text className="svg-region-label" x="12" y="46">INGESTION — CRAWL ONCE, RE-SYNC WHEN THE SITE CHANGES</text>
+      <rect className="svg-container" x="12" y="56" width="1136" height="112" rx="6" />
+      <Node id="site"    x={24}  y={84} w={250} h={52} label="Public website" sub="~1,400 pages · approved" kind="dev" onClick={onNodeClick} />
+      <Node id="crawler" x={298} y={84} w={250} h={52} label="Managed web crawler" sub="robots.txt · 6 pages/min" kind="dev" onClick={onNodeClick} />
+      <Node id="kb"      x={572} y={80} w={300} h={60} label="Managed knowledge base" sub="538 pages · hybrid search" kind="core" onClick={onNodeClick} />
+      <path className="svg-arr" d="M274 110 L292 110" markerEnd="url(#a3)" />
+      <path className="svg-arr" d="M548 110 L566 110" markerEnd="url(#a3)" />
+
+      <text className="svg-region-label" x="12" y="262">QUESTION AND ANSWER — AGENT LOOP, NO SERVERS</text>
+      <rect className="svg-container" x="12" y="272" width="1136" height="288" rx="6" />
+      <Node id="page"  x={24}  y={300} w={220} h={52} label="Chat page" sub="citations · search trace" kind="out" onClick={onNodeClick} />
+      <Node id="url"   x={24}  y={420} w={220} h={52} label="Function URL" sub="HTTPS · CORS-locked" kind="core" onClick={onNodeClick} />
+      <Node id="agent" x={298} y={380} w={300} h={72} label="Agent function" sub="Converse API · search tool · ≤ 4 searches" kind="core" onClick={onNodeClick} />
+      <Node id="model" x={700} y={376} w={250} h={56} label="Bedrock · Nova Pro" sub="plans searches, writes answer" kind="data" onClick={onNodeClick} />
+      <Node id="role"  x={298} y={490} w={300} h={48} label="IAM execution role" sub="one model · one knowledge base" kind="out" onClick={onNodeClick} />
+      <Node id="logs"  x={700} y={490} w={250} h={48} label="CloudWatch Logs" sub="function and crawl logs" kind="out" onClick={onNodeClick} />
+
+      <path className="svg-arr" d="M134 352 L134 414" markerEnd="url(#a3)" />
+      <text className="svg-edge-label" x="142" y="388">question + history</text>
+      <path className="svg-arr" d="M244 444 L292 444" markerEnd="url(#a3)" />
+      <path className="svg-arr" d="M330 380 L330 326 L250 326" markerEnd="url(#a3)" strokeDasharray="4 3" />
+      <text className="svg-edge-label" x="338" y="350">answer + sources</text>
+
+      <path className="svg-arr" d="M598 398 L694 398" markerEnd="url(#a3)" />
+      <text className="svg-edge-label" x="606" y="390">1 · plan</text>
+      <path className="svg-arr" d="M700 420 L604 420" markerEnd="url(#a3)" strokeDasharray="4 3" />
+
+      <path className="svg-arr" d="M520 380 L520 216 L722 216 L722 146" markerEnd="url(#a3)" />
+      <text className="svg-edge-label" x="530" y="208">2 · retrieve</text>
+      <path className="svg-arr" d="M820 140 L820 238 L560 238 L560 374" markerEnd="url(#a3)" strokeDasharray="4 3" />
+      <text className="svg-edge-label" x="830" y="200">3 · passages + page URLs</text>
+
+      <path className="svg-arr" d="M448 490 L448 458" markerEnd="url(#a3)" />
+      <path className="svg-arr" d="M580 452 L580 470 L825 470 L825 484" markerEnd="url(#a3)" />
+
+      <rect x="24" y="572" width="540" height="22" rx="4" fill="rgba(43,163,156,0.1)" stroke="#1E6F6F" />
+      <text className="svg-tag" x="294" y="587" fill="#6BC7C0" textAnchor="middle">THE AGENT REPEATS 1–3 UNTIL IT HAS ENOUGH TO ANSWER</text>
+      <rect x="584" y="572" width="552" height="22" rx="4" fill="rgba(43,163,156,0.1)" stroke="#1E6F6F" />
+      <text className="svg-tag" x="860" y="587" fill="#6BC7C0" textAnchor="middle">LEASE ROLE · US REGIONS · US-ONLY MODELS · NO PATH TO THE CORPORATE NETWORK</text>
+    </svg>
+  );
+}
+
+function ComponentModal({ nodeId, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    if (nodeId) window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [nodeId, onClose]);
+  useEffect(() => {
+    document.body.style.overflow = nodeId ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [nodeId]);
+  const s = nodeId ? COMPONENTS[nodeId] : null;
+  const open = Boolean(s);
+  return (
+    <>
+      <div className={`modal-backdrop ${open ? 'open' : ''}`} onClick={onClose} />
+      <aside className={`modal-panel ${open ? 'open' : ''}`} aria-hidden={!open}>
+        {s && (
+          <>
+            <header className="modal-header">
+              <button className="modal-close" onClick={onClose} aria-label="Close">✕</button>
+              <div className={`modal-category ${s.kind === 'core' || s.kind === 'data' ? 'is-new' : ''}`}>{s.category}</div>
+              <h2 className="modal-title">{s.name}{s.altName && <span className="alt">{s.altName}</span>}</h2>
+              <p className="modal-summary">{s.summary}</p>
+            </header>
+            <div className="modal-body">
+              <div className="modal-block"><div className="modal-block-label">Role in this architecture</div><p>{s.role}</p></div>
+              <div className="modal-block"><div className="modal-block-label">Engineering talking points</div><ul>{s.talking.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+            </div>
+          </>
+        )}
+      </aside>
+    </>
+  );
+}
+
+/* =====================================================================
+   DATA
+   ===================================================================== */
+const BRIEF = [
+  { t: "Vendors needed real AWS accounts, quickly", d: "The client wanted AI vendors to prove their ideas on its own cloud, with real models and real services — not slides and not a shared demo account. Each vendor needed somewhere to build that was theirs, for a fixed period, and then gone." },
+  { t: "Nothing a vendor did could reach the business", d: "A sandbox that can be peered to the corporate network, or that runs up an open-ended bill, is not a sandbox. Isolation, model restrictions and a hard spending limit had to be properties of the account, not instructions in an onboarding email." },
+  { t: "An Azure-first team would have to run it", d: "The client's cloud team works primarily in Azure. Whatever was built had to be explainable in Azure terms, documented step by step, and operable by people who had not deployed an AWS solution of this kind before." },
+  { t: "Proof before vendors, not after", d: "The platform had to be shown to work end to end — lease, guardrails, model access, hosting, cleanup — with an internal AI build done exactly as a vendor would do it, before any vendor was given an account." }
+];
+
+const LIFECYCLE = [
+  { tech: "Administrator · AWS Organizations", title: "Account moved into Entry and registered", desc: "A pool account is moved into the Entry OU and registered in the portal. Registration only lists accounts already in Entry.", note: "The one manual state change in the whole lifecycle — and the step most likely to be missed the first time.", isNew: false },
+  { tech: "Cleanup · CodeBuild and aws-nuke", title: "Wiped, then cooled down", desc: "Three aws-nuke passes delete everything in the account, then a 24-hour cooldown holds it before it becomes Available.", note: "The first wipe went to Quarantine. Two organization-wide controls the account could not delete were excluded in the cleanup configuration; the retry succeeded.", isNew: true },
+  { tech: "Requester · sandbox portal", title: "Lease requested against a template", desc: "The requester picks the 90-day template, accepts the terms of use and describes the POC.", note: "One template encodes the whole policy: approval required, USD 500 maximum, 90 days maximum, alerts and a freeze before any hard stop.", isNew: false },
+  { tech: "Approver · sandbox portal", title: "Approved, account becomes Active", desc: "An administrator or manager approves; the account moves to Active and appears in the requester's access portal with the standard lease role.", note: "Every internal test was run with this role, never the administrator role, because administrators skip some guardrails.", isNew: false },
+  { tech: "Lease owner · optional", title: "Shared with the team", desc: "For internal POCs the owner adds teammates to the lease; they see the same account in their access portal without requesting one.", note: "Vendors keep one lease per account. Sharing is for teams working together, not for putting two vendors in one account.", isNew: false },
+  { tech: "Lease engine · scheduled checks", title: "Budget and time enforced", desc: "Alerts at USD 250 and 400 and at 14 days and 24 hours remaining; freeze at USD 450; termination at USD 500 or 90 days.", note: "The freeze is the deliberate addition: hitting the budget becomes a decision point, not the destruction of the vendor's work.", isNew: true },
+  { tech: "Lease end · automatic", title: "Wiped and recycled", desc: "Access is removed, the account is cleaned and returned to Available for the next vendor.", note: "Accounts are reused, not created and closed per vendor — which is what keeps a small pool economical.", isNew: false }
+];
+
+const DECISIONS = [
+  { t: "Managed knowledge base, not a self-run vector store", d: "Bedrock manages chunking, embeddings, indexing, hybrid search and reranking with no idle cost. The common alternative carries a fixed monthly charge that would consume a large share of a USD 500 lease." },
+  { t: "An agent, not a single search", d: "The model breaks broad questions into focused searches, searches again when results are thin, and stops when it has enough. The searches are shown under each answer so the behaviour can be checked." },
+  { t: "Serverless Lambda, not a container or a web server", d: "No cost when idle, no network to build inside an isolated account, nothing to patch, and little to clean up at lease end. A container is the right answer for long jobs or large packaged models; this is neither." },
+  { t: "A Function URL, not API Gateway", d: "A multi-step agent can exceed API Gateway's 30-second integration limit; a Function URL allows fifteen minutes. CORS restricts it to the chat page." },
+  { t: "N. Virginia for the assistant", d: "The managed knowledge base with the web crawler runs in N. Virginia, not in the Ohio Region where the platform lives. N. Virginia was already an allowed sandbox Region, so no guardrail changed." },
+  { t: "Nova Pro, through the US inference profile", d: "Supports tool use, is allowed by the US-only model guardrail, and needs no access request. Swapping models is one environment variable, so comparison is cheap." }
+];
+
+const TRACES = {
+  sectors: {
+    q: "Which sectors does the company work in?",
+    steps: [
+      { k: "plan", t: "Model decides it needs to search", d: "Nova Pro returns a tool call instead of an answer." },
+      { k: "search", t: "search_website(\"company sectors\")", d: "Knowledge base returns five passages with page addresses." },
+      { k: "answer", t: "Model writes the answer", d: "A list of sectors, each claim cited to the passage it came from." }
+    ],
+    meta: "1 search · 4 sources · 3.6 s · 91 MB"
+  },
+  overview: {
+    q: "What does the company do?",
+    steps: [
+      { k: "plan", t: "Model decides it needs to search", d: "One focused query is enough for an overview question." },
+      { k: "search", t: "search_website(\"what does the company do\")", d: "Passages from five pages, each numbered with its address." },
+      { k: "answer", t: "Model writes the answer", d: "Role, markets served and the scope of services, cited [1]–[5]." }
+    ],
+    meta: "1 search · 5 sources · tested through the HTTPS endpoint"
+  },
+  offtopic: {
+    q: "What is the weather in Chicago?",
+    steps: [
+      { k: "plan", t: "Model checks the question against its instructions", d: "The system prompt limits it to the company's public website." },
+      { k: "answer", t: "Polite refusal, no search", d: "Says it only answers questions about the company's website. No tool call, no cost beyond one model turn." }
+    ],
+    meta: "0 searches · planned behaviour from the test plan"
+  }
+};
+
+const FINDINGS = [
+  { kind: "Deployment", title: "New-account Lambda concurrency", path: "hub account · service quota", p: "The compute stack reserves Lambda concurrency for some functions. A new account starts with a limit of 10, so the stack failed and rolled back until a quota increase to 1,000 was approved.", impact: "Request the quota first. It was the longest wait in the deployment, and escalating through the account team is what moved it." },
+  { kind: "Recycling", title: "First cleanup went to quarantine", path: "aws-nuke · organization controls", p: "Cleanup tried to delete the GuardDuty detectors and the organization CloudTrail trail — both correctly placed in every account by the organization, neither deletable by a member account.", impact: "Two exclusions in the versioned cleanup configuration. Any future organization-wide control must be added the same way, and checked after every upgrade." },
+  { kind: "Deployment", title: "A rollback left a log group behind", path: "CloudFormation · CloudWatch Logs", p: "After a failed compute deployment, the redeploy failed again because the firewall log group from the first attempt still existed.", impact: "Delete only the named leftover log group, then redeploy. Recorded in the runbook as part of the recovery path." },
+  { kind: "Access", title: "Admin role passes where vendors would fail", path: "IAM Identity Center · permission sets", p: "Administrators see every pool account with an administrator role that skips some guardrails. The first model tests were run that way by accident.", impact: "All tests were repeated with the standard lease role. Vendor-level testing is now an explicit rule in the runbooks." },
+  { kind: "AI", title: "One-time model access verification", path: "Bedrock · first use in a Region", p: "The first Bedrock call in Ohio returned 'account is being verified' — AWS's one-time check on a new account, not a sandbox guardrail.", impact: "Cleared on its own within the hour. Documented so the next team does not spend that hour chasing a policy problem." },
+  { kind: "AI", title: "The crawler ignores crawl-delay", path: "web crawler · robots.txt", p: "The site asks for ten seconds between requests. The connector honours allow and disallow rules but not the delay.", impact: "The delay was converted into a rate limit of six pages a minute. Politeness has to be configured, not assumed." },
+  { kind: "Data", title: "31 pages failed to ingest", path: "knowledge base · sync history", p: "Every failure was a not-found response: links on the website pointing at project and service pages that no longer exist.", impact: "No fix needed in the pipeline. The list is a useful by-product for the client's web team." },
+  { kind: "Delivery", title: "Pricing-plan permission warnings", path: "CloudFront · lease role", p: "The new distribution wizard warned that it could not verify permissions, and the distribution showed 'missing permissions' for billing.", impact: "The lease role cannot view CloudFront pricing plans; the distribution runs on pay-as-you-go. Nothing to fix — but worth telling vendors before they see it." }
+];
+
+/* =====================================================================
+   AGENT TRACE
+   ===================================================================== */
+function AgentTrace() {
+  const [key, setKey] = useState('sectors');
+  const [shown, setShown] = useState(0);
+  const timer = useRef(null);
+  const t = TRACES[key];
+  const play = useCallback((k) => {
+    clearInterval(timer.current);
+    setKey(k); setShown(0);
+    let n = 0;
+    timer.current = setInterval(() => {
+      n += 1; setShown(n);
+      if (n >= TRACES[k].steps.length) clearInterval(timer.current);
+    }, 700);
+  }, []);
+  useEffect(() => { play('sectors'); return () => clearInterval(timer.current); }, [play]);
+  return (
+    <div className="trace">
+      <div className="trace-tabs" role="tablist">
+        {Object.keys(TRACES).map(k => (
+          <button key={k} role="tab" aria-selected={k === key} className={`trace-tab ${k === key ? 'on' : ''}`} onClick={() => play(k)}>{TRACES[k].q}</button>
+        ))}
+      </div>
+      <div className="trace-body">
+        <div className="trace-q"><span>USER</span>{t.q}</div>
+        <ol className="trace-steps">
+          {t.steps.map((s, i) => (
+            <li key={key + i} className={`trace-step k-${s.k} ${i < shown ? 'in' : ''}`}>
+              <div className="ts-k">{s.k === 'search' ? 'TOOL CALL' : s.k === 'plan' ? 'MODEL' : 'ANSWER'}</div>
+              <div><div className="ts-t">{s.t}</div><div className="ts-d">{s.d}</div></div>
+            </li>
+          ))}
+        </ol>
+        <div className="trace-meta">{t.meta}</div>
+      </div>
+    </div>
+  );
+}
+
+/* =====================================================================
+   APP
+   ===================================================================== */
+function App() {
+  const [selected, setSelected] = useState(null);
+  const onNodeClick = useCallback((id) => setSelected(id), []);
+  const onClose = useCallback(() => setSelected(null), []);
+
+  return (
+    <>
+      <header className="site-head">
+        <div className="wrap site-head-row">
+          <a href="#" className="brand">John Carlo Cueva<span>AWS AI INNOVATION SANDBOX</span></a>
+          <nav className="site-nav">
+            <a href="#brief">Brief</a>
+            <a href="#platform">Platform</a>
+            <a href="#lifecycle">Lifecycle</a>
+            <a href="#assistant">AI assistant</a>
+            <a href="#findings">Findings</a>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section className="hero">
+          <div className="wrap">
+            <div className="kicker"><span className="dot"></span>Engineering &amp; Construction · AWS · Generative AI</div>
+            <h1>A governed AWS sandbox for vendor AI, <span className="serif">proven with an agentic RAG assistant.</span></h1>
+            <p className="hero-lede">
+              A global engineering and construction company wanted AI vendors to prove their ideas on its own AWS environment — in real accounts, with real models — without any of that work reaching the business or running up an open-ended bill. This engagement deployed AWS Innovation Sandbox into the client's organization: isolated accounts leased for 90 days under a USD 500 cap, network and model guardrails enforced by policy, and automatic wipe-and-recycle at lease end. Before a single vendor was onboarded, the platform was proven the way a vendor would use it — first with a readiness chatbot, then with an agentic retrieval-augmented assistant that answers questions from the company's public website and cites every source.
+            </p>
+            <div className="byline">
+              <strong>John Carlo Cueva</strong>
+              <span className="sep">·</span>
+              <span>AWS AI Principal Architect</span>
+              <span className="sep">·</span>
+              <span className="mono">ENGINEERING &amp; CONSTRUCTION · 2026</span>
+              <span className="tag">Live</span>
+            </div>
+            <div className="stat-band">
+              <div className="stat"><div className="stat-number">4</div><div className="stat-label">CloudFormation stacks, 2 accounts</div></div>
+              <div className="stat"><div className="stat-number">90 days</div><div className="stat-label">Lease, USD 500 cap</div></div>
+              <div className="stat"><div className="stat-number">538</div><div className="stat-label">Web pages indexed</div></div>
+              <div className="stat"><div className="stat-number">≤ 4</div><div className="stat-label">Agent searches per answer</div></div>
+              <div className="stat"><div className="stat-number">3.6 s</div><div className="stat-label">Cited answer, first test</div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="brief">
+          <div className="wrap">
+            <div className="section-label"><span className="section-num">01</span><h2 className="section-title">The brief</h2><span className="section-sub">four constraints, one platform</span></div>
+            <p className="section-intro">The goal was not to build AI. It was to make it safe and fast for other people to build AI on the client's cloud — and then to prove that it was, before anyone relied on it.</p>
+            <div className="decisions-grid">
+              {BRIEF.map((x, i) => (<div key={i} className="decision-card"><div className="decision-q">{x.t}</div><div className="decision-a">{x.d}</div></div>))}
+            </div>
+            <div className="callout warn"><strong>The design principle.</strong> Every safety property had to belong to the account, not to the vendor's good behaviour. If a vendor with full rights in their sandbox can switch it off, it is not a control.</div>
+          </div>
+        </section>
+
+        <section id="platform">
+          <div className="wrap">
+            <div className="section-label"><span className="section-num">02</span><h2 className="section-title">The platform</h2><span className="section-sub">click any component</span></div>
+            <p className="section-intro">Three layers. The management account holds the organization, identity and the guardrail policies. A dedicated hub account runs the sandbox application. Pool accounts sit in an isolated OU, and their state — waiting, available, leased, being cleaned — is represented by which OU they are in.</p>
+            <div className="hint"><strong>Interactive</strong><span>Click any component for its role, the reasoning behind it, and what it took to make it work.</span></div>
+            <div className="legend"><span className="lg mod">Organization and identity</span><span className="lg new">Sandbox application</span><span className="lg unc">Accounts and security</span></div>
+            <div className="diagram-frame">
+              <div className="diagram-label"><span>PLATFORM ARCHITECTURE</span><span className="label-title">Management account, hub account, and the isolated account pool</span></div>
+              <div className="svg-wrap"><PlatformDiagram onNodeClick={onNodeClick} /></div>
+            </div>
+            <div className="callout"><strong>Isolation is a policy, not a promise.</strong> Peering, Transit Gateway, VPN and Direct Connect are denied by a service control policy on the OU, which applies even to administrators inside the account. There is no path back to the corporate network to forget to close.</div>
+          </div>
+        </section>
+
+        <section id="lifecycle">
+          <div className="wrap">
+            <div className="section-label"><span className="section-num">03</span><h2 className="section-title">The lease lifecycle</h2><span className="section-sub">from registration to recycling</span></div>
+            <p className="section-intro">Every account follows the same path. Read in order, it shows the two properties that make the model work: nobody receives an account without a named approver, and nobody's work is destroyed without a warning and a freeze first.</p>
+            <div className="pipeline">
+              {LIFECYCLE.map((w, i) => (
+                <div key={i} className={`pipeline-step ${w.isNew ? 'is-new' : ''}`}>
+                  <div className="pipeline-num">{String(i + 1).padStart(2, '0')}</div>
+                  <div className="pipeline-body"><div className="pipeline-tech">{w.tech}</div><div className="pipeline-title">{w.title}</div><div className="pipeline-desc">{w.desc}</div><div className="pipeline-note">{w.note}</div></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="assistant">
+          <div className="wrap">
+            <div className="section-label"><span className="section-num">04</span><h2 className="section-title">The AI assistant</h2><span className="section-sub">agentic RAG · click any component</span></div>
+            <p className="section-intro">A readiness chatbot first proved the plumbing — lease role, guardrails, model access, Lambda and hosting — with a fixed reply. It answered one question only: is a leased account ready for AI work? What vendors will actually build looks very different: answers grounded in real content, a knowledge base, an agent that plans its own steps, citations, and a real cost and quality profile. So the second build was exactly that, on the company's public website.</p>
+            <div className="hint"><strong>Interactive</strong><span>Click any component. The numbered arrows are the agent loop: plan, retrieve, read, repeat.</span></div>
+            <div className="legend"><span className="lg mod">Ingestion</span><span className="lg new">Retrieval and orchestration</span><span className="lg unc">Interface, permissions, logs</span></div>
+            <div className="diagram-frame">
+              <div className="diagram-label"><span>ASSISTANT ARCHITECTURE</span><span className="label-title">Ingestion lane, question lane, and where the agent decides</span></div>
+              <div className="svg-wrap"><AssistantDiagram onNodeClick={onNodeClick} /></div>
+            </div>
+            <div className="section-label" style={{ marginTop: '3rem' }}><span className="section-num">04·A</span><h2 className="section-title">Design choices</h2><span className="section-sub">and the alternatives rejected</span></div>
+            <div className="decisions-grid">
+              {DECISIONS.map((x, i) => (<div key={i} className="decision-card"><div className="decision-q">{x.t}</div><div className="decision-a">{x.d}</div></div>))}
+            </div>
+          </div>
+        </section>
+
+        <section id="answers">
+          <div className="wrap">
+            <div className="section-label"><span className="section-num">05</span><h2 className="section-title">How it answers</h2><span className="section-sub">replay a traced question</span></div>
+            <p className="section-intro">Each answer comes back with the searches the agent chose to run. Pick a question to replay its trace.</p>
+            <AgentTrace />
+            <div className="tbl-scroll" style={{ marginTop: '2rem' }}>
+              <table className="stack-table">
+                <tbody>
+                  <tr><td>First crawl</td><td><strong>726</strong> pages scanned · <strong>538</strong> added · 93 skipped by filters or empty · 31 failed, every one a not-found link on the source site</td></tr>
+                  <tr><td>Knowledge base test</td><td>Cited answer naming the company's five markets, two citations</td></tr>
+                  <tr><td>Agent test</td><td>One search, cited answer in <strong>3.6 s</strong> · 91 MB of 512 MB memory · tested in the console and through the HTTPS endpoint</td></tr>
+                  <tr><td>Readiness chatbot</td><td>Model reply in <strong>0.4 s</strong> · live behind CloudFront · six of six tests passed</td></tr>
+                  <tr><td>Tuning backlog</td><td>Prefer company pages over single press releases for overview questions · show only cited sources in the panel</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="findings">
+          <div className="wrap">
+            <div className="section-label"><span className="section-num">06</span><h2 className="section-title">What the build surfaced</h2><span className="section-sub">eight findings, each now in a runbook</span></div>
+            <p className="section-intro">None of these are exotic. All of them cost time the first time, and all of them would cost a vendor or the client's team the same time again if they were not written down.</p>
+            <div className="defects-grid">
+              {FINDINGS.map((f, i) => (
+                <div key={i} className="defect">
+                  <div className="defect-head"><span className="defect-kind">{f.kind}</span><div className="defect-title">{f.title}</div><div className="defect-path">{f.path}</div></div>
+                  <div className="defect-body"><p>{f.p}</p><div className="defect-impact"><b>Resolution</b>{f.impact}</div></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="stack">
+          <div className="wrap">
+            <div className="section-label"><span className="section-num">07</span><h2 className="section-title">Stack</h2></div>
+            <div className="tbl-scroll">
+              <table className="stack-table">
+                <tbody>
+                  <tr><td>Platform</td><td><strong>AWS Innovation Sandbox</strong> — four <strong>CloudFormation</strong> stacks with <strong>StackSets</strong> across a management and a hub account</td></tr>
+                  <tr><td>Governance</td><td><strong>AWS Organizations</strong> · isolated OU · <strong>service control policies</strong> for network isolation, Regions and US-only Bedrock inference profiles</td></tr>
+                  <tr><td>Identity</td><td><strong>IAM Identity Center</strong> with a SAML 2.0 application · <strong>Amazon Cognito</strong> · lease-based permission sets</td></tr>
+                  <tr><td>Sandbox application</td><td><strong>AWS Lambda</strong> · <strong>Amazon DynamoDB</strong> · <strong>Amazon EventBridge</strong> · <strong>AWS Step Functions</strong> · <strong>Amazon API Gateway</strong> with <strong>AWS WAF</strong> · <strong>Amazon CloudFront</strong> and <strong>S3</strong></td></tr>
+                  <tr><td>Recycling</td><td><strong>AWS CodeBuild</strong> running <code>aws-nuke</code> · rules versioned in <strong>AWS AppConfig</strong></td></tr>
+                  <tr><td>Security</td><td><strong>Amazon GuardDuty</strong> with a delegated administrator · organization <strong>AWS CloudTrail</strong> trail · <strong>Cost Explorer</strong> for lease budgets</td></tr>
+                  <tr><td>AI</td><td><strong>Amazon Bedrock</strong> — Nova Pro and Nova Micro through US inference profiles · <strong>Converse API</strong> with tool use · managed <strong>Knowledge Base</strong> with the <strong>Web Crawler</strong> connector and the <strong>Retrieve</strong> API</td></tr>
+                  <tr><td>Assistant</td><td><strong>Python 3.12</strong> on Lambda (ARM64) · <strong>Lambda Function URL</strong> with CORS · static chat page on private <strong>S3</strong> behind <strong>CloudFront</strong> with origin access control</td></tr>
+                  <tr><td>Observability</td><td><strong>CloudWatch Logs</strong> and Logs Insights for function and crawl logs</td></tr>
+                  <tr><td>Next</td><td>Terraform from <strong>Azure DevOps</strong> via OIDC · network-tier blueprints · per-vendor cost reporting</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div className="wrap foot-grid">
+          <div><div className="foot-brand">John Carlo Cueva</div><p>AWS AI Principal Architect</p></div>
+          <p className="mono">AWS AI INNOVATION SANDBOX · 2026 · CLIENT DETAIL AND INFRASTRUCTURE IDENTIFIERS OMITTED</p>
+        </div>
+      </footer>
+
+      <ComponentModal nodeId={selected} onClose={onClose} />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>
