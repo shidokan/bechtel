@@ -165,6 +165,25 @@ body {
   border: 1px solid rgba(43, 163, 156, 0.25);
 }
 
+
+/* === Live demo link === */
+.live-cta { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.live-btn {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none;
+  color: var(--ink); background: rgba(232, 123, 51, 0.14);
+  border: 1px solid rgba(232, 123, 51, 0.45); border-radius: 6px;
+  padding: 0.7rem 1.1rem; transition: background 0.15s, border-color 0.15s;
+}
+.live-btn:hover { background: rgba(232, 123, 51, 0.26); border-color: var(--accent-500); }
+.live-btn .pulse { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--teal-300); box-shadow: 0 0 0 0 rgba(43,163,156,0.6); animation: pulse 1.8s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(43,163,156,0.55); } 70% { box-shadow: 0 0 0 0.5rem rgba(43,163,156,0); } 100% { box-shadow: 0 0 0 0 rgba(43,163,156,0); } }
+.live-note { font-size: 0.8125rem; color: var(--ink-faded); }
+.site-nav a.nav-live { color: var(--accent-300); }
+.live-link { color: var(--accent-300); text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .live-btn .pulse { animation: none; } }
+
 /* === Stat band === */
 .stat-band {
   display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;
@@ -958,6 +977,7 @@ function App() {
             <a href="#lifecycle">Lifecycle</a>
             <a href="#assistant">AI assistant</a>
             <a href="#findings">Findings</a>
+            <a href="https://d2ax7wtg6y191s.cloudfront.net" className="nav-live" target="_blank" rel="noopener noreferrer">Live chatbot ↗</a>
           </nav>
         </div>
       </header>
@@ -977,6 +997,10 @@ function App() {
               <span className="sep">·</span>
               <span className="mono">ENGINEERING &amp; CONSTRUCTION · 2026</span>
               <span className="tag">Live</span>
+            </div>
+            <div className="live-cta">
+              <a className="live-btn" href="https://d2ax7wtg6y191s.cloudfront.net" target="_blank" rel="noopener noreferrer"><span className="pulse"></span>Try the live chatbot ↗</a>
+              <span className="live-note">Running in a leased sandbox account: Lambda + Amazon Bedrock (Nova Micro), served by CloudFront.</span>
             </div>
             <div className="stat-band">
               <div className="stat"><div className="stat-number">4</div><div className="stat-label">CloudFormation stacks, 2 accounts</div></div>
@@ -1056,7 +1080,7 @@ function App() {
                   <tr><td>First crawl</td><td><strong>726</strong> pages scanned · <strong>538</strong> added · 93 skipped by filters or empty · 31 failed, every one a not-found link on the source site</td></tr>
                   <tr><td>Knowledge base test</td><td>Cited answer naming the company's five markets, two citations</td></tr>
                   <tr><td>Agent test</td><td>One search, cited answer in <strong>3.6 s</strong> · 91 MB of 512 MB memory · tested in the console and through the HTTPS endpoint</td></tr>
-                  <tr><td>Readiness chatbot</td><td>Model reply in <strong>0.4 s</strong> · live behind CloudFront · six of six tests passed</td></tr>
+                  <tr><td>Readiness chatbot</td><td>Model reply in <strong>0.4 s</strong> · <a className="live-link" href="https://d2ax7wtg6y191s.cloudfront.net" target="_blank" rel="noopener noreferrer">live behind CloudFront ↗</a> · six of six tests passed</td></tr>
                   <tr><td>Tuning backlog</td><td>Prefer company pages over single press releases for overview questions · show only cited sources in the panel</td></tr>
                 </tbody>
               </table>
